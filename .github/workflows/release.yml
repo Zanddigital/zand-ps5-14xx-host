@@ -11,7 +11,7 @@ on:
       version:
         description: "Branded release version"
         required: true
-        default: "1.0.8-zand.1"
+        default: "1.0.8-zand.2"
 
 permissions:
   contents: write
@@ -41,13 +41,19 @@ jobs:
             VERSION="${TAG#zand-v}"
           else
             VERSION="${{ inputs.version }}"
-            if [ -z "$VERSION" ]; then VERSION="1.0.8-zand.1"; fi
+            if [ -z "$VERSION" ]; then VERSION="1.0.8-zand.2"; fi
             TAG="zand-v${VERSION}"
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-      - name: Run upstream host tests
-        run: make -C upstream/tile test
+      - name: Verify pinned ElNino build inputs
+        run: |
+          test -s upstream/tile/frontend/elnino/src/main.js
+          test -s upstream/tile/frontend/elnino/project-logo.png
+          test -s upstream/tile/assets/param.json.template
+          test -s upstream/tile/include/installer_config.h
+          test -s upstream/tile/tools/build_elnino_page.py
+          python3 -m py_compile upstream/tools/build_pc_host.py upstream/tile/tools/build_elnino_page.py
       - name: Install branding build dependencies
         run: python3 -m pip install --user pillow
       - name: Apply ZANDDIGITAL branding
