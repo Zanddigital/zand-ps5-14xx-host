@@ -29,9 +29,12 @@ def main():
     encoded = "".join(p.read_text(encoding="ascii").strip() for p in parts)
     logo = base64.b64decode(encoded, validate=True)
     im = Image.open(io.BytesIO(logo))
-    if im.size != (512, 512):
-        raise SystemExit(f"Expected 512x512 logo, got {im.size}")
-    im.verify()
+    if im.size != (192, 192):
+        raise SystemExit(f"Expected 192x192 source logo, got {im.size}")
+    im = im.convert("RGBA").resize((512, 512), Image.Resampling.LANCZOS)
+    out = io.BytesIO()
+    im.save(out, format="PNG", optimize=True)
+    logo = out.getvalue()
 
     for target in (
         upstream / "project-logo.png",
