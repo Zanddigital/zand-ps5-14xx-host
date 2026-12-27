@@ -1,0 +1,152 @@
+name: Build ZANDDIGITAL Autoloader
+
+on:
+  push:
+    tags:
+      - "zand-v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Branded release version"
+        required: true
+        default: "1.0.8-zand.1"
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    outputs:
+      version: \${{ steps.meta.outputs.version }}
+      tag: \${{ steps.meta.outputs.tag }}
+    steps:
+      - name: Checkout ZANDDIGITAL build configuration
+        uses: actions/checkout@v4
+      - name: Checkout pinned upstream source
+        uses: actions/checkout@v4
+        with:
+          repository: Edigax/ps5-14xx-host
+          ref: ps5-14xx-host-v1.0.8
+          path: upstream
+          submodules: recursive
+      - name: Determine release version
+        id: meta
+        shell: bash
+        run: |
+          if [[ "\${GITHUB_REF:-}" == refs/tags/* ]]; then
+            TAG="\${GITHUB_REF_NAME}"
+            VERSION="\${TAG#zand-v}"
+          else
+            VERSION="\${{ inputs.version }}"
+            TAG="zand-v\${VERSION}"
+          fi
+          echo "version=\${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=\${TAG}" >> "$GITHUB_OUTPUT"
+      - name: Install branding build dependencies
+        run: python3 -m pip install --user pillow
+      - name: Apply ZANDDIGITAL branding
+        run: python3 branding/apply_branding.py --upstream upstream
+      - name: Run upstream host tests
+        run: make -C upstream/tile test
+      - name: Build standalone Python host and Windows icon
+        working-directory: upstream
+        run: |
+          VERSION="\${{ steps.meta.outputs.version }}"
+          python3 tools/build_pc_host.py --version "$VERSION" --output "$GITHUB_WORKSPACE/Zanddigital-Autoloader.py"
+          python3 -m py_compile "$GITHUB_WORKSPACE/Zanddigital-Autoloader.py"
+          test -s tile/assets/icon.ico
+          test -s project-logo.png
+      - name: Build PS5 Payload SDK image
+        run: |
+          docker build -t zand-ps5-autoloader-sdk \
+            -f upstream/tile/third_party/ps5-webkit-remote-loader/Dockerfile.sdk \
+            upstream/tile/third_party/ps5-webkit-remote-loader
+      - name: Build PS5 offline tile ELF
+        run: |
+          VERSION="\${{ steps.meta.outputs.version }}"
+          docker run --rm -e BUILD_TYPE=stable -e BUILD_VERSION="$VERSION" \
+            -e BUILD_TITLE="Zanddigital Autoloader" \
+            -v "$GITHUB_WORKSPACE/upstream/tile:/src" -w /src \
+            zand-ps5-autoloader-sdk make clean all
+          cp upstream/tile/installer.elf Zanddigital-Autoloader.elf
+          test -s Zanddigital-Autoloader.elf
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: zand-linux-build
+          if-no-files-found: error
+          path: |
+            Zanddigital-Autoloader.elf
+            Zanddigital-Autoloader.py
+            upstream/tile/assets/icon.ico
+          retention-days: 2
+
+  build-windows:
+    needs: build-linux
+    runs-on: windows-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyInstaller
+        run: pip install pyinstaller pillow
+      - name: Download Linux artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: zand-linux-build
+          path: .
+      - name: Build branded Windows EXE
+        shell: pwsh
+        run: |
+          pyinstaller --onefile --noconfirm --clean --icon upstream/tile/assets/icon.ico --name "Zanddigital-Autoloader" "Zanddigital-Autoloader.py"
+          if (!(Test-Path "dist/Zanddigital-Autoloader.exe")) { throw "EXE build output missing" }
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zand-windows-build
+          if-no-files-found: error
+          path: dist/Zanddigital-Autoloader.exe
+          retention-days: 2
+
+  publish:
+    needs: [build-linux, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Linux artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: zand-linux-build
+          path: release
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: zand-windows-build
+          path: release
+      - name: Generate SHA-256 checksums
+        working-directory: release
+        run: sha256sum Zanddigital-Autoloader.elf Zanddigital-Autoloader.py Zanddigital-Autoloader.exe > sha256sums.txt
+      - name: Publish branded release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: \${{ needs.build-linux.outputs.tag }}
+          name: ZANDDIGITAL Autoloader v\${{ needs.build-linux.outputs.version }}
+          prerelease: true
+          generate_release_notes: true
+          body: |
+            **Experimental community-branded build. Not hardware-validated by ZANDDIGITAL.**
+
+            Based on Edigax PS5 14.xx Host ps5-14xx-host-v1.0.8, pinned in the build workflow. Original exploit and loader credits remain with upstream authors.
+
+            Downloads:
+            - Zanddigital-Autoloader.elf — PS5 offline home-screen tile installer (requires the initial payload environment).
+            - Zanddigital-Autoloader.exe — Windows local DNS + host server.
+            - Zanddigital-Autoloader.py — Python host source.
+            - sha256sums.txt — SHA-256 checksums.
+
+            Upstream firmware range: 14.00, 14.10, 14.20, 14.22, 14.23, 14.40 and 14.42. This is experimental and can cause instability, unexpected restarts or kernel panics. The upstream v1.0.8 build does not bundle kstuff. Verify checksums and test on a console you own before any customer use.
+          files: |
+            release/Zanddigital-Autoloader.elf
+            release/Zanddigital-Autoloader.exe
+            release/Zanddigital-Autoloader.py
+            release/sha256sums.txt
