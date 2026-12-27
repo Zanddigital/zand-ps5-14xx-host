@@ -49,7 +49,7 @@ def main():
         ('alt="PS5 14.xx Host"', 'alt="ZANDDIGITAL Autoloader"'),
         ('<span class="brand-title">PS5 14.xx Host</span>', '<span class="brand-title">ZANDDIGITAL Autoloader</span>'),
         ('<span class="brand-sub">&bull; ElNino 14.00&ndash;14.42 AutoStart</span>', '<span class="brand-sub">&bull; PS5 14.00&ndash;14.42</span>'),
-        ('PS5 14.xx Host v1.0.8 by Edigax', 'ZANDDIGITAL Autoloader by ZAND_DIGITAL'),
+        ('PS5 14.xx Host v1.0.8 by Edigax &bull; ElNino by BreadJS, Ascend &amp; GK1899', 'ZANDDIGITAL Autoloader by ZAND_DIGITAL &bull; Powered by ElNino (BreadJS, Ascend, GK1899) &amp; Edigax'),
         ('https://github.com/Edigax/ps5-14xx-host', 'https://github.com/Zanddigital/zand-ps5-14xx-host'),
         ('github.com/Edigax/ps5-14xx-host', 'github.com/Zanddigital/zand-ps5-14xx-host'),
     ])
@@ -62,17 +62,19 @@ def main():
     ])
     replace(upstream / "tile/frontend/elnino/index.html", [
         ("<title>PS5 14.xx JB</title>", "<title>Zanddigital Autoloader</title>"),
-        ("PS5 14.xx JB v1.0.8 by Edigax", "Zanddigital Autoloader by ZAND_DIGITAL"),
+        ("PS5 14.xx JB v1.0.8 by Edigax &bull; ElNino (BreadJS) + WebKit Autoloader (itsPLK)", "Zanddigital Autoloader by ZAND_DIGITAL &bull; Powered by ElNino (BreadJS, Ascend, GK1899) &amp; WebKit Autoloader (itsPLK)"),
         ("https://github.com/Edigax/ps5-14xx-host", "https://github.com/Zanddigital/zand-ps5-14xx-host"),
         ("github.com/Edigax/ps5-14xx-host", "github.com/Zanddigital/zand-ps5-14xx-host"),
     ])
     replace(upstream / "tile/frontend/installer-page/index.html", [
         ("PS5 14.xx JB Installer", "Zanddigital Autoloader Installer"),
+        ('alt="PS5 14.xx JB"', 'alt="Zanddigital Autoloader"'),
+        ("Reboot, then open PS5 14.xx JB from the homescreen.", "Reboot, then open Zanddigital Autoloader from the homescreen."),
     ])
     replace(upstream / "tile/frontend/pointer/index.html", [
         ("PS5 14.xx JB", "Zanddigital Autoloader"),
     ])
-    replace(upstream / "tile/tools/build_pc_host.py", [
+    replace(upstream / "tools/build_pc_host.py", [
         ('HOST_NAME = "PS5 14.XX HOST"', 'HOST_NAME = "ZANDDIGITAL AUTOLOADER"'),
     ])
     print("ZANDDIGITAL branding applied; upstream exploit/runtime files were not modified.")
