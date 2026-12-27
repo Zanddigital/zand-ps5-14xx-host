@@ -18,8 +18,8 @@ jobs:
   build-linux:
     runs-on: ubuntu-latest
     outputs:
-      version: \${{ steps.meta.outputs.version }}
-      tag: \${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
     steps:
       - name: Checkout ZANDDIGITAL build configuration
         uses: actions/checkout@v4
@@ -34,15 +34,15 @@ jobs:
         id: meta
         shell: bash
         run: |
-          if [[ "\${GITHUB_REF:-}" == refs/tags/* ]]; then
-            TAG="\${GITHUB_REF_NAME}"
-            VERSION="\${TAG#zand-v}"
+          if [[ "${GITHUB_REF:-}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            VERSION="${TAG#zand-v}"
           else
-            VERSION="\${{ inputs.version }}"
-            TAG="zand-v\${VERSION}"
+            VERSION="${{ inputs.version }}"
+            TAG="zand-v${VERSION}"
           fi
-          echo "version=\${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "tag=\${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
       - name: Run upstream host tests
         run: make -C upstream/tile test
       - name: Install branding build dependencies
@@ -52,7 +52,7 @@ jobs:
       - name: Build standalone Python host and Windows icon
         working-directory: upstream
         run: |
-          VERSION="\${{ steps.meta.outputs.version }}"
+          VERSION="${{ steps.meta.outputs.version }}"
           python3 tools/build_pc_host.py --version "$VERSION" --output "$GITHUB_WORKSPACE/Zanddigital-Autoloader.py"
           python3 -m py_compile "$GITHUB_WORKSPACE/Zanddigital-Autoloader.py"
           test -s tile/assets/icon.ico
@@ -64,7 +64,7 @@ jobs:
             upstream/tile/third_party/ps5-webkit-remote-loader
       - name: Build PS5 offline tile ELF
         run: |
-          VERSION="\${{ steps.meta.outputs.version }}"
+          VERSION="${{ steps.meta.outputs.version }}"
           docker run --rm -e BUILD_TYPE=stable -e BUILD_VERSION="$VERSION" \
             -e BUILD_TITLE="Zanddigital Autoloader" \
             -v "$GITHUB_WORKSPACE/upstream/tile:/src" -w /src \
@@ -129,8 +129,8 @@ jobs:
       - name: Publish branded release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: \${{ needs.build-linux.outputs.tag }}
-          name: ZANDDIGITAL Autoloader v\${{ needs.build-linux.outputs.version }}
+          tag_name: ${{ needs.build-linux.outputs.tag }}
+          name: ZANDDIGITAL Autoloader v${{ needs.build-linux.outputs.version }}
           prerelease: true
           generate_release_notes: true
           body: |
