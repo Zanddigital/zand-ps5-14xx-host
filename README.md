@@ -37,8 +37,8 @@ Exploit, loader, SDK, and upstream implementation credits remain with the origin
 ## ارتباط با ZANDDIGITAL
 
 - اینستاگرام: https://instagram.com/zand_digital
-- تلگرام: لینک کانال به‌زودی اضافه می‌شود.
-- یوتیوب: لینک کانال به‌زودی اضافه می‌شود.
+- تلگرام: https://t.me/zand_digital
+- یوتیوب: https://youtube.com/@zand_digital?si=87qLyFderfyyzBQT
 
 ## توضیح و سلب مسئولیت
 
