@@ -11,10 +11,14 @@ on:
       version:
         description: "Branded release version"
         required: true
-        default: "1.0.8-zand.3"
+        default: "1.0.8-zand.4"
 
 permissions:
   contents: write
+
+concurrency:
+  group: zand-autoloader-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-linux:
@@ -41,7 +45,7 @@ jobs:
             VERSION="${TAG#zand-v}"
           else
             VERSION="${{ inputs.version }}"
-            if [ -z "$VERSION" ]; then VERSION="1.0.8-zand.3"; fi
+            if [ -z "$VERSION" ]; then VERSION="1.0.8-zand.4"; fi
             TAG="zand-v${VERSION}"
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
@@ -86,17 +90,19 @@ jobs:
           set -euo pipefail
           mkdir -p payload-pack/ps5_autoloader
           curl -fL --retry 3 "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.06/kstuff-14xx.elf" -o payload-pack/ps5_autoloader/kstuff-14xx.elf
-          curl -fL --retry 3 "https://github.com/drakmor/ShadowMountPlus/releases/download/1.17beta13b/shadowmountplus.elf" -o payload-pack/ps5_autoloader/shadowmountplus.elf
+          curl -fL --retry 3 "https://github.com/drakmor/ShadowMountPlus/releases/download/1.7beta14a/ShadowMountPlus_1.7beta14a.zip" -o /tmp/ShadowMountPlus_1.7beta14a.zip
+          echo "e655b6f8ed182b03ace65050250087ea9a1096510a6744b8d54327b159f4727a  /tmp/ShadowMountPlus_1.7beta14a.zip" | sha256sum -c -
+          unzip -j /tmp/ShadowMountPlus_1.7beta14a.zip shadowmountplus.elf -d payload-pack/ps5_autoloader
           curl -fL --retry 3 "https://github.com/itsPLK/ps5-payload-manager/releases/download/v0.6.6/pldmgr_v0.6.6.elf" -o payload-pack/ps5_autoloader/pldmgr_v0.6.6.elf
           echo "4774ca67f714d2ea2e26b7cd24f59ea949ecf51ecd3545908e84b903046df002  payload-pack/ps5_autoloader/kstuff-14xx.elf" | sha256sum -c -
-          echo "ae28a25402ffa3d11edf0de835aab052d2514ac7b1a4b0a50c38ddb853b5986e  payload-pack/ps5_autoloader/shadowmountplus.elf" | sha256sum -c -
+          test -s payload-pack/ps5_autoloader/shadowmountplus.elf
           echo "43817f3d8bc7ab7fde0d38b042b16bd5593999ffca00cbcceef0d9efde087e43  payload-pack/ps5_autoloader/pldmgr_v0.6.6.elf" | sha256sum -c -
           cat > payload-pack/ps5_autoloader/autoload.txt <<'EOF'
           # ZANDDIGITAL PS5 14.xx autoload chain
           # Kstuff-NG v1.06 for firmware 14.xx
           kstuff-14xx.elf
           !1000
-          # ShadowMountPlus v1.17beta13b
+          # ShadowMountPlus v1.7beta14a
           shadowmountplus.elf
           !1000
           # Payload Manager v0.6.6
@@ -110,7 +116,7 @@ jobs:
           Keep the directory name and filenames unchanged.
           This pack targets PS5 firmware 14.00-14.42 only.
           autoload.txt loads Kstuff-NG v1.06 (14.xx build), waits 1 second,
-          loads ShadowMountPlus v1.17beta13b, waits 1 second, then opens
+          loads ShadowMountPlus v1.7beta14a, waits 1 second, then opens
           Payload Manager v0.6.6.
           Zanddigital-Autoloader.elf is the separate offline home-screen
           tile installer; it is not the same as the PC EXE host.
@@ -198,9 +204,10 @@ jobs:
             - Zanddigital-PS5-14xx-Payload-Pack.zip — USB autoload folder with Kstuff-NG v1.06 (14.xx), ShadowMountPlus 1.17beta13b, Payload Manager v0.6.6, autoload.txt and the home-screen installer ELF.
             - sha256sums.txt — SHA-256 checksums for all four downloads.
 
-            Upstream firmware range: 14.00, 14.10, 14.20, 14.22, 14.23, 14.40 and 14.42. This is experimental and can cause instability, unexpected restarts or kernel panics. The upstream v1.0.8 build does not bundle kstuff. Verify checksums and test on a console you own before any customer use.
+            Upstream firmware range: 14.00, 14.10, 14.20, 14.22, 14.23, 14.40 and 14.42. This is experimental and can cause instability, unexpected restarts or kernel panics. The separate USB payload pack includes Kstuff-NG v1.06 (14.xx), ShadowMountPlus 1.7beta14a and Payload Manager v0.6.6. ShadowMountPlus is optional; use only if needed. Verify all SHA-256 checksums and test on a console you own before any customer use.
           files: |
             release/Zanddigital-Autoloader.elf
             release/Zanddigital-Autoloader.exe
             release/Zanddigital-Autoloader.py
+            release/Zanddigital-PS5-14xx-Payload-Pack.zip
             release/sha256sums.txt
