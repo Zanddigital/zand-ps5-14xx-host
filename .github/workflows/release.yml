@@ -43,12 +43,12 @@ jobs:
           fi
           echo "version=\${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=\${TAG}" >> "$GITHUB_OUTPUT"
+      - name: Run upstream host tests
+        run: make -C upstream/tile test
       - name: Install branding build dependencies
         run: python3 -m pip install --user pillow
       - name: Apply ZANDDIGITAL branding
         run: python3 branding/apply_branding.py --upstream upstream
-      - name: Run upstream host tests
-        run: make -C upstream/tile test
       - name: Build standalone Python host and Windows icon
         working-directory: upstream
         run: |
