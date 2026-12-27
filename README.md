@@ -31,3 +31,19 @@ The upstream project labels 14.xx exploitation experimental. A successful automa
 ## Credits and license
 
 Exploit, loader, SDK, and upstream implementation credits remain with the original authors. This unofficial branded build is not endorsed by Edigax, BreadJS, Ascend, GK1899, itsPLK, or the ElNino contributors. See the included GPL-3.0 license and upstream notices.
+
+---
+
+## ارتباط با ZANDDIGITAL
+
+- اینستاگرام: https://instagram.com/zand_digital
+- تلگرام: لینک کانال به‌زودی اضافه می‌شود.
+- یوتیوب: لینک کانال به‌زودی اضافه می‌شود.
+
+## توضیح و سلب مسئولیت
+
+این ابزار با هدف پژوهش، بررسی و استفاده شخصی ارائه شده است. استفاده از آن و تصمیم برای اجرای هرگونه فرایند جیلبریک یا کپی‌خور کردن کنسول، کاملاً بر عهده کاربر است. پیش از اجرا، سازگاری نسخه سیستم‌عامل و پیامدهای احتمالی را بررسی کنید.
+
+ZANDDIGITAL هیچ تضمینی درباره موفقیت یا پایداری فرایند روی همه دستگاه‌ها ارائه نمی‌کند و مسئولیت هرگونه اختلال، از دست رفتن اطلاعات یا آسیب احتمالی ناشی از استفاده نادرست بر عهده استفاده‌کننده است.
+
+**با آگاهی و مسئولیت خودتان استفاده کنید.**
