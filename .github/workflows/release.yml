@@ -11,10 +11,14 @@ on:
       version:
         description: "Branded release version"
         required: true
-        default: "1.0.8-zand.2"
+        default: "1.0.8-zand.4"
 
 permissions:
   contents: write
+
+concurrency:
+  group: zand-autoloader-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-linux:
@@ -41,7 +45,7 @@ jobs:
             VERSION="${TAG#zand-v}"
           else
             VERSION="${{ inputs.version }}"
-            if [ -z "$VERSION" ]; then VERSION="1.0.8-zand.2"; fi
+            if [ -z "$VERSION" ]; then VERSION="1.0.8-zand.4"; fi
             TAG="zand-v${VERSION}"
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
@@ -80,6 +84,35 @@ jobs:
             zand-ps5-autoloader-sdk make clean all
           cp upstream/tile/installer.elf Zanddigital-Autoloader.elf
           test -s Zanddigital-Autoloader.elf
+      - name: Prepare empty USB autoloader folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p payload-pack/ps5_autoloader
+          cp Zanddigital-Autoloader.elf payload-pack/
+          cat > payload-pack/ps5_autoloader/README-ADD-YOUR-OWN-PAYLOADS.txt <<'EOF'
+          ZANDDIGITAL PS5 14.xx USB payload folder
+          =========================================
+          This folder is intentionally EMPTY.
+          No Kstuff, ShadowMountPlus, Payload Manager, or autoload.txt is bundled.
+          Add only the payload files YOU choose and test for your own console.
+          Do not create autoload.txt unless you explicitly want automatic payload loading.
+          Without autoload.txt, the unified autoloader should open its embedded Payload Manager.
+          Zanddigital-Autoloader.elf is the separate offline home-screen tile installer.
+          EOF
+          cat > payload-pack/README.txt <<'EOF'
+          ZANDDIGITAL PS5 14.xx package
+          =============================
+          Copy the ps5_autoloader folder to the root of a USB drive.
+          The folder is intentionally empty except for an instruction file.
+          No payload order or automatic payload chain is imposed.
+          Add and arrange payloads yourself after checking compatibility with your firmware.
+          Zanddigital-Autoloader.elf is the separate offline home-screen tile installer.
+          The PC EXE is a local DNS/HTTP(S) host and does not itself install the PS5 tile.
+          This is an experimental community build; test only on hardware you own.
+          EOF
+          (cd payload-pack && zip -qr ../Zanddigital-PS5-14xx-Payload-Pack.zip .)
+          test -s Zanddigital-PS5-14xx-Payload-Pack.zip
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -88,6 +121,7 @@ jobs:
           path: |
             Zanddigital-Autoloader.elf
             Zanddigital-Autoloader.py
+            Zanddigital-PS5-14xx-Payload-Pack.zip
             upstream/tile/assets/icon.ico
           retention-days: 2
 
@@ -134,7 +168,7 @@ jobs:
           path: release
       - name: Generate SHA-256 checksums
         working-directory: release
-        run: sha256sum Zanddigital-Autoloader.elf Zanddigital-Autoloader.py Zanddigital-Autoloader.exe > sha256sums.txt
+        run: sha256sum Zanddigital-Autoloader.elf Zanddigital-Autoloader.py Zanddigital-Autoloader.exe Zanddigital-PS5-14xx-Payload-Pack.zip > sha256sums.txt
       - name: Publish branded release
         uses: softprops/action-gh-release@v2
         with:
@@ -151,11 +185,13 @@ jobs:
             - Zanddigital-Autoloader.elf — PS5 offline home-screen tile installer (requires the initial payload environment).
             - Zanddigital-Autoloader.exe — Windows local DNS + host server.
             - Zanddigital-Autoloader.py — Python host source.
-            - sha256sums.txt — SHA-256 checksums.
+            - Zanddigital-PS5-14xx-Payload-Pack.zip — USB starter pack with an intentionally empty ps5_autoloader folder and the separate home-screen installer ELF. No payloads or autoload.txt are preconfigured.
+            - sha256sums.txt — SHA-256 checksums for all four downloads.
 
-            Upstream firmware range: 14.00, 14.10, 14.20, 14.22, 14.23, 14.40 and 14.42. This is experimental and can cause instability, unexpected restarts or kernel panics. The upstream v1.0.8 build does not bundle kstuff. Verify checksums and test on a console you own before any customer use.
+            Upstream firmware range: 14.00, 14.10, 14.20, 14.22, 14.23, 14.40 and 14.42. This is experimental and can cause instability, unexpected restarts or kernel panics. The USB payload folder is intentionally empty: users choose and arrange their own payload files. No Kstuff, ShadowMountPlus, Payload Manager, or autoload.txt is bundled or auto-loaded. Verify all SHA-256 checksums and test on a console you own before any customer use.
           files: |
             release/Zanddigital-Autoloader.elf
             release/Zanddigital-Autoloader.exe
             release/Zanddigital-Autoloader.py
+            release/Zanddigital-PS5-14xx-Payload-Pack.zip
             release/sha256sums.txt
