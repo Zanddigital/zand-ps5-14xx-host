@@ -11,7 +11,7 @@ on:
       version:
         description: "Branded release version"
         required: true
-        default: "1.0.8-zand.2"
+        default: "1.0.8-zand.5"
 
 permissions:
   contents: write
@@ -53,7 +53,7 @@ jobs:
           test -s upstream/tile/assets/param.json.template
           test -s upstream/tile/include/installer_config.h
           test -s upstream/tile/tools/build_elnino_page.py
-          python3 -m py_compile upstream/tools/build_pc_host.py upstream/tile/tools/build_elnino_page.py
+          python3 -m py_compile upstream/tools/build_pc_host.py upstream/tile/tools/build_elnino_page.py patches/apply_elnino_optimizations.py
       - name: Install branding build dependencies
         run: python3 -m pip install --user pillow
       - name: Apply ZANDDIGITAL branding
@@ -145,7 +145,7 @@ jobs:
           body: |
             **Experimental community-branded build. Not hardware-validated by ZANDDIGITAL.**
 
-            Based on Edigax PS5 14.xx Host ps5-14xx-host-v1.0.8, pinned in the build workflow. Original exploit and loader credits remain with upstream authors.
+            Based on Edigax PS5 14.xx Host ps5-14xx-host-v1.0.8, pinned in the build workflow. Includes a conservative ElNino v1.0.7 startup optimization port: concurrent script fetching with ordered execution and buffered phase timing diagnostics. Firmware offsets, exploit primitives, helper modules, wait/yield defaults and the 3000 ms payload handoff remain unchanged. Original exploit and loader credits remain with upstream authors.
 
             Downloads:
             - Zanddigital-Autoloader.elf — PS5 offline home-screen tile installer (requires the initial payload environment).
